@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.sarif
+sbom*.json
+reports/
+.env
+*.key
+cosign.key
+.DS_Store
+.idea/
+.vscode/
