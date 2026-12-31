@@ -1,0 +1,34 @@
+{
+  "_comment": "SAMPLE DATA ONLY. Replace every EXAMPLE entry with real data from a source the team chooses.",
+  "source": "EXAMPLE - replace with your data source and date",
+  "boycotted": [
+    {
+      "id": "ex-001",
+      "brand": "Example Cola",
+      "products": ["Example Cola 1L", "Example Cola Zero"],
+      "category": "soft-drinks",
+      "reason": "EXAMPLE reason - replace with the reason given by your source"
+    },
+    {
+      "id": "ex-002",
+      "brand": "Example Coffee House",
+      "products": ["Example Coffee Instant", "Example Coffee Capsules"],
+      "category": "coffee",
+      "reason": "EXAMPLE reason - replace with the reason given by your source"
+    },
+    {
+      "id": "ex-003",
+      "brand": "Example Chips Co",
+      "products": ["Example Chips Salted", "Example Chips Paprika"],
+      "category": "snacks",
+      "reason": "EXAMPLE reason - replace with the reason given by your source"
+    },
+    {
+      "id": "ex-004",
+      "brand": "Example Water",
+      "products": ["Example Water 1.5L"],
+      "category": "water",
+      "reason": "EXAMPLE reason - replace with the reason given by your source"
+    }
+  ]
+}

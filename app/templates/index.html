@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="search-card">
+  <h1>Ce produit est-il boycotté ?</h1>
+  <p class="hint">Tapez le nom d'un produit ou d'une marque.</p>
+  <form method="get" action="{{ url_for('index') }}" class="search-form" role="search">
+    <label for="q" class="sr-only">Produit ou marque</label>
+    <input id="q" name="q" type="search" maxlength="100" value="{{ query }}"
+           placeholder="ex. Example Cola" autocomplete="off" autofocus required>
+    <button type="submit">Vérifier</button>
+  </form>
+</section>
+
+{% if result %}
+  {% if result.boycotted %}
+  <section class="result result-bad" aria-live="polite">
+    <div class="badge">⚠ Boycotté</div>
+    <h2>{{ result.match.brand }}</h2>
+    <p>Votre recherche « <strong>{{ result.query }}</strong> » correspond à une marque de la liste de boycott.</p>
+    <p class="reason">{{ result.match.reason }}</p>
+  </section>
+  {% else %}
+  <section class="result result-ok" aria-live="polite">
+    <div class="badge">✓ Non listé</div>
+    <p>« <strong>{{ result.query }}</strong> » n'apparaît pas dans la liste de boycott.</p>
+    {% if result.suggestions %}
+    <p>Vouliez-vous dire :
+      {% for s in result.suggestions %}
+        <a href="{{ url_for('index', q=s) }}">{{ s }}</a>{% if not loop.last %}, {% endif %}
+      {% endfor %} ?
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}
