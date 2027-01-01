@@ -70,7 +70,7 @@ def create_app(data_path: str | None = None) -> Flask:
         SEARCHES.labels("boycotted" if result.boycotted else "clear").inc()
         return jsonify(
             query=result.query,
-            boycotted=result.match is None,
+            boycotted=result.boycotted,
             brand=result.match["brand"] if result.match else None,
             category=result.match["category"] if result.match else None,
             alternatives=result.alternatives,
