@@ -45,10 +45,12 @@ class Catalog:
 
     def alternatives_for(self, category: str) -> list[dict]:
         """Tunisian products of the same category as a boycotted product."""
+        if not category:
+            return []
         return [a for a in self.alternatives if a.get("category") == category]
 
     def categories(self) -> list[str]:
-        return sorted({e["category"] for e in self.boycotted})
+        return sorted({e.get("category") for e in self.boycotted if e.get("category")})
 
     def search(self, query: str) -> SearchResult:
         q = normalize(query)
@@ -74,7 +76,7 @@ class Catalog:
                 query=query,
                 boycotted=True,
                 match=entry,
-                alternatives=self.alternatives_for(entry["category"]),
+                alternatives=self.alternatives_for(entry.get("category")),
             )
 
         suggestions = difflib.get_close_matches(q, self._index.keys(), n=3, cutoff=0.5)

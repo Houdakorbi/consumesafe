@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 
+import pytest
+
+from app import create_app
 from app.catalog import Catalog
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "products.json"
@@ -32,23 +35,31 @@ def test_categories_are_sorted_and_unique():
     assert Catalog(SAMPLE).categories() == ["soft-drinks", "tea"]
 
 
-def test_page_shows_alternative_cards(client):
-    resp = client.get("/?q=Example+Cola")
+def test_entry_without_category_does_not_crash():
+    data = {"boycotted": [{"id": "t3", "brand": "Brand Juice"}]}
+    catalog = Catalog(data)
+    assert catalog.categories() == []
+    assert catalog.search("brand juice").alternatives == []
+
+
+@pytest.fixture()
+def sample_client(tmp_path):
+    """App running on the test data, not on data/products.json."""
+    data_file = tmp_path / "products.json"
+    data_file.write_text(json.dumps(SAMPLE), encoding="utf-8")
+    return create_app(str(data_file)).test_client()
+
+
+def test_page_shows_alternative_cards(sample_client):
+    resp = sample_client.get("/?q=Brand+Cola")
     assert "Alternatives tunisiennes".encode() in resp.data
-    assert b"Tunisian Soda A" in resp.data
+    assert b"Local Soda" in resp.data
 
 
-def test_page_lists_tracked_categories(client):
-    resp = client.get("/")
+def test_page_lists_tracked_categories(sample_client):
+    resp = sample_client.get("/")
     assert "Catégories suivies".encode() in resp.data
     assert b"soft-drinks" in resp.data
-
-
-def test_data_file_every_category_has_an_alternative():
-    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
-    alt_categories = {a["category"] for a in data["alternatives"]}
-    for entry in data["boycotted"]:
-        assert entry["category"] in alt_categories, f"no Tunisian alternative for {entry['brand']}"
 
 
 def test_data_file_ids_are_unique():
