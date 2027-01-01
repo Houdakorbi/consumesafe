@@ -1,4 +1,4 @@
-"""Product catalog: loads the boycott list and searches it."""
+"""Product catalog: loads the boycott list and Tunisian alternatives, and searches it."""
 from __future__ import annotations
 
 import difflib
@@ -20,6 +20,7 @@ class SearchResult:
     query: str
     boycotted: bool
     match: dict | None = None
+    alternatives: list[dict] = field(default_factory=list)
     suggestions: list[str] = field(default_factory=list)
 
 
@@ -29,6 +30,7 @@ class Catalog:
     def __init__(self, data: dict):
         self.source = data.get("source", "unknown")
         self.boycotted = data.get("boycotted", [])
+        self.alternatives = data.get("alternatives", [])
         # index: normalized brand or product name -> boycott entry
         self._index: dict[str, dict] = {}
         for entry in self.boycotted:
@@ -40,6 +42,15 @@ class Catalog:
     def from_file(cls, path: str | Path) -> "Catalog":
         with open(path, encoding="utf-8") as fh:
             return cls(json.load(fh))
+
+    def alternatives_for(self, category: str) -> list[dict]:
+        """Tunisian products of the same category as a boycotted product."""
+        if not category:
+            return []
+        return [a for a in self.alternatives if a.get("category") == category]
+
+    def categories(self) -> list[str]:
+        return sorted({e.get("category") for e in self.boycotted if e.get("category")})
 
     def search(self, query: str) -> SearchResult:
         q = normalize(query)
@@ -61,7 +72,12 @@ class Catalog:
                 entry = self._index[close[0]]
 
         if entry is not None:
-            return SearchResult(query=query, boycotted=True, match=entry)
+            return SearchResult(
+                query=query,
+                boycotted=True,
+                match=entry,
+                alternatives=self.alternatives_for(entry.get("category")),
+            )
 
         suggestions = difflib.get_close_matches(q, self._index.keys(), n=3, cutoff=0.5)
         return SearchResult(query=query, boycotted=False, suggestions=suggestions)

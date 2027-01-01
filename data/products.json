@@ -5,30 +5,73 @@
     {
       "id": "ex-001",
       "brand": "Example Cola",
-      "products": ["Example Cola 1L", "Example Cola Zero"],
+      "products": [
+        "Example Cola 1L",
+        "Example Cola Zero"
+      ],
       "category": "soft-drinks",
       "reason": "EXAMPLE reason - replace with the reason given by your source"
     },
     {
       "id": "ex-002",
       "brand": "Example Coffee House",
-      "products": ["Example Coffee Instant", "Example Coffee Capsules"],
+      "products": [
+        "Example Coffee Instant",
+        "Example Coffee Capsules"
+      ],
       "category": "coffee",
       "reason": "EXAMPLE reason - replace with the reason given by your source"
     },
     {
       "id": "ex-003",
       "brand": "Example Chips Co",
-      "products": ["Example Chips Salted", "Example Chips Paprika"],
+      "products": [
+        "Example Chips Salted",
+        "Example Chips Paprika"
+      ],
       "category": "snacks",
       "reason": "EXAMPLE reason - replace with the reason given by your source"
     },
     {
       "id": "ex-004",
       "brand": "Example Water",
-      "products": ["Example Water 1.5L"],
+      "products": [
+        "Example Water 1.5L"
+      ],
       "category": "water",
       "reason": "EXAMPLE reason - replace with the reason given by your source"
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Tunisian Soda A (example)",
+      "brand": "Local Brand A",
+      "category": "soft-drinks",
+      "city": "Tunis"
+    },
+    {
+      "name": "Tunisian Soda B (example)",
+      "brand": "Local Brand B",
+      "category": "soft-drinks",
+      "city": "Sfax"
+    },
+    {
+      "name": "Tunisian Coffee A (example)",
+      "brand": "Local Brand C",
+      "category": "coffee",
+      "city": "Sousse"
+    },
+    {
+      "name": "Tunisian Chips A (example)",
+      "brand": "Local Brand D",
+      "category": "snacks",
+      "city": "Monastir"
+    },
+    {
+      "name": "Tunisian Water A (example)",
+      "brand": "Local Brand E",
+      "category": "water",
+      "city": "Zaghouan"
     }
   ]
 }
