@@ -1,0 +1,10 @@
+.git
+.github
+.semgrep
+.venv
+tests
+scripts
+docs
+*.md
+__pycache__
+.pytest_cache
