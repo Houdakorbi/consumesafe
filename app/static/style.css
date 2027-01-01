@@ -1,0 +1,50 @@
+:root {
+  --red: #c8102e;
+  --red-soft: #fde8eb;
+  --green: #1a7f4b;
+  --green-soft: #e6f5ec;
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --bg: #f7f7f8;
+  --card: #ffffff;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+.topbar { background: var(--red); color: #fff; padding: 1.25rem 1.5rem; }
+.logo { color: #fff; text-decoration: none; font-size: 1.6rem; font-weight: 800; }
+.logo span { font-weight: 400; }
+.tagline { margin: .25rem 0 0; opacity: .9; font-size: .95rem; }
+.container { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.search-card, .result {
+  background: var(--card); border-radius: var(--radius);
+  padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+h1 { margin-top: 0; font-size: 1.6rem; }
+.hint { color: var(--muted); margin-top: -.5rem; }
+.search-form { display: flex; gap: .5rem; }
+.search-form input {
+  flex: 1; font-size: 1.1rem; padding: .8rem 1rem;
+  border: 2px solid #ddd; border-radius: 10px;
+}
+.search-form input:focus { outline: none; border-color: var(--red); }
+.search-form button {
+  font-size: 1.05rem; padding: .8rem 1.4rem; border: 0; border-radius: 10px;
+  background: var(--red); color: #fff; font-weight: 600; cursor: pointer;
+}
+.search-form button:hover { filter: brightness(.92); }
+.badge { display: inline-block; font-weight: 700; padding: .25rem .75rem; border-radius: 999px; }
+.result-bad { border-left: 6px solid var(--red); background: var(--red-soft); }
+.result-bad .badge { background: var(--red); color: #fff; }
+.result-ok { border-left: 6px solid var(--green); background: var(--green-soft); }
+.result-ok .badge { background: var(--green); color: #fff; }
+.reason { color: var(--muted); font-style: italic; }
+.footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 520px) { .search-form { flex-direction: column; } }
