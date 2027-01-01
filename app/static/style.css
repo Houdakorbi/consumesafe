@@ -22,7 +22,7 @@ body {
 .logo span { font-weight: 400; }
 .tagline { margin: .25rem 0 0; opacity: .9; font-size: .95rem; }
 .container { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-.search-card, .result {
+.search-card, .result, .alternatives, .categories {
   background: var(--card); border-radius: var(--radius);
   padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.06);
 }
@@ -45,6 +45,11 @@ h1 { margin-top: 0; font-size: 1.6rem; }
 .result-ok { border-left: 6px solid var(--green); background: var(--green-soft); }
 .result-ok .badge { background: var(--green); color: #fff; }
 .reason { color: var(--muted); font-style: italic; }
+.alt-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; }
+.alt-card { border: 2px solid var(--green); border-radius: 10px; padding: .9rem; display: flex; flex-direction: column; gap: .2rem; }
+.alt-card span, .alt-card small { color: var(--muted); }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips li { background: var(--bg); border-radius: 999px; padding: .25rem .8rem; font-size: .9rem; }
 .footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 520px) { .search-form { flex-direction: column; } }

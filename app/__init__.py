@@ -24,6 +24,12 @@ def create_app(data_path: str | None = None) -> Flask:
     def index():
         query = read_query()
         result = catalog.search(query) if query else None
-        return render_template("index.html", query=query, result=result, source=catalog.source)
+        return render_template(
+            "index.html",
+            query=query,
+            result=result,
+            categories=catalog.categories(),
+            source=catalog.source,
+        )
 
     return app

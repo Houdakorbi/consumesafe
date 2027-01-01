@@ -19,6 +19,23 @@
     <p>Votre recherche « <strong>{{ result.query }}</strong> » correspond à une marque de la liste de boycott.</p>
     <p class="reason">{{ result.match.reason }}</p>
   </section>
+
+  <section class="alternatives">
+    <h2>🇹🇳 Alternatives tunisiennes</h2>
+    {% if result.alternatives %}
+    <ul class="alt-grid">
+      {% for alt in result.alternatives %}
+      <li class="alt-card">
+        <strong>{{ alt.name }}</strong>
+        <span>{{ alt.brand }}</span>
+        {% if alt.city %}<small>📍 {{ alt.city }}</small>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>Pas encore d'alternative enregistrée pour cette catégorie.</p>
+    {% endif %}
+  </section>
   {% else %}
   <section class="result result-ok" aria-live="polite">
     <div class="badge">✓ Non listé</div>
@@ -33,4 +50,11 @@
   </section>
   {% endif %}
 {% endif %}
+
+<section class="categories">
+  <h3>Catégories suivies</h3>
+  <ul class="chips">
+    {% for c in categories %}<li>{{ c }}</li>{% endfor %}
+  </ul>
+</section>
 {% endblock %}
