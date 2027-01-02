@@ -32,11 +32,98 @@ jobs:
       - run: pip install -r requirements-dev.txt pytest-cov
       - run: pytest --cov=app --cov-report=term --cov-fail-under=80
 
-  # ---------------------------------------------------------------- 2. Image: build and scan
+  # ---------------------------------------------------------------- 2. Secret scanning
+  gitleaks:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # scan the whole git history, not only the last commit
+      - name: Install Gitleaks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R gitleaks/gitleaks --pattern '*_linux_x64.tar.gz' -O gitleaks.tar.gz
+          tar xzf gitleaks.tar.gz gitleaks
+      - name: Run Gitleaks
+        run: |
+          mkdir -p reports
+          ./gitleaks git . --config .gitleaks.toml --redact \
+            --report-format sarif --report-path reports/gitleaks.sarif --exit-code 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sarif-gitleaks
+          path: reports/gitleaks.sarif
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------- 3. SAST
+  semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep
+        run: |
+          mkdir -p reports
+          semgrep scan \
+            --config p/python --config p/flask --config p/secrets \
+            --config .semgrep/ \
+            --sarif --output reports/semgrep.sarif --metrics=off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sarif-semgrep
+          path: reports/semgrep.sarif
+      - name: Block on ERROR-level findings
+        run: python3 scripts/sarif_gate.py reports/semgrep.sarif --fail-on error
+
+  # ---------------------------------------------------------------- 4. SCA (dependencies)
+  dependency-check:
+    name: SCA (OWASP Dependency-Check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore NVD database cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.dependency-check
+          key: depcheck-nvd-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: depcheck-nvd-
+      - name: Run Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}   # free key, makes the database download much faster
+        run: |
+          mkdir -p reports ~/.dependency-check
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD:/src" -v "$HOME/.dependency-check:/usr/share/dependency-check/data" \
+            owasp/dependency-check:latest \
+            --scan /src/requirements.txt --project consumesafe \
+            --enableExperimental \
+            --format SARIF --format HTML --out /src/reports \
+            --nvdApiDelay 8000 --nvdMaxRetryCount 30 \
+            --failOnCVSS 9 ${NVD_API_KEY:+--nvdApiKey "$NVD_API_KEY"}
+      - name: Save NVD database cache (even if the scan failed)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.dependency-check
+          key: depcheck-nvd-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-check-report
+          path: reports/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------- 5. Image: build and scan
   image:
     name: Image (build · Trivy)
     runs-on: ubuntu-latest
-    needs: [test]
+    needs: [test, gitleaks, semgrep]
     permissions:
       contents: read
       security-events: write   # upload SARIF to the Security tab
