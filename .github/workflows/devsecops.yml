@@ -84,14 +84,14 @@ jobs:
   dependency-check:
     name: SCA (OWASP Dependency-Check)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Cache NVD database
-        uses: actions/cache@v4
+      - name: Restore NVD database cache
+        uses: actions/cache/restore@v4
         with:
           path: ~/.dependency-check
-          key: depcheck-nvd-${{ github.run_id }}
+          key: depcheck-nvd-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: depcheck-nvd-
       - name: Run Dependency-Check
         env:
@@ -104,7 +104,14 @@ jobs:
             --scan /src/requirements.txt --project consumesafe \
             --enableExperimental \
             --format SARIF --format HTML --out /src/reports \
+            --nvdApiDelay 8000 --nvdMaxRetryCount 30 \
             --failOnCVSS 9 ${NVD_API_KEY:+--nvdApiKey "$NVD_API_KEY"}
+      - name: Save NVD database cache (even if the scan failed)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.dependency-check
+          key: depcheck-nvd-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
