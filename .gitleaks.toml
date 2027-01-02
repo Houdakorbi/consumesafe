@@ -1,0 +1,10 @@
+title = "ConsumeSafe Gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Sample product data, never contains secrets"
+paths = [
+  '''data/products\.json''',
+]

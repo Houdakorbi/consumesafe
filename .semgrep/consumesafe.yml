@@ -1,0 +1,48 @@
+# Custom Semgrep rules for ConsumeSafe (run together with the p/python, p/flask and p/secrets rulesets)
+rules:
+  - id: flask-ssti-render-template-string
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      User input from the request reaches render_template_string(). An attacker can send
+      {{ ... }} and run code on the server (Server-Side Template Injection). Use
+      render_template() with a template file and pass the value as a variable instead.
+    metadata:
+      cwe: "CWE-1336: Server-Side Template Injection"
+      owasp: "A03:2021 - Injection"
+    pattern-sources:
+      - pattern: flask.request.$ANYTHING
+    pattern-sinks:
+      - pattern: flask.render_template_string(...)
+
+  - id: flask-debug-enabled
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Flask debug mode turns on the Werkzeug debugger, which lets anyone run Python code
+      on the server. Never enable it in code that is committed.
+    pattern-either:
+      - pattern: $APP.run(..., debug=True, ...)
+      - pattern: $APP.debug = True
+      - pattern: $APP.config["DEBUG"] = True
+
+  - id: flask-hardcoded-secret-key
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Hard-coded SECRET_KEY: anyone who can read the repository can forge sessions.
+      Read it from an environment variable (os.environ["SECRET_KEY"]) instead.
+    pattern-either:
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: $APP.secret_key = "..."
+
+  - id: open-path-from-request
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: A file path built from request data allows path traversal (../../etc/passwd).
+    pattern-sources:
+      - pattern: flask.request.$ANYTHING
+    pattern-sinks:
+      - pattern: open(...)
